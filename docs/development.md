@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - [uv](https://docs.astral.sh/uv/) — package manager and virtual environment
-- Python 3.11+
+- Python 3.12+ (`uv` fetches it if needed)
 
 Install dependencies:
 
@@ -68,6 +68,21 @@ class PRismApp(App):
         self.log.warning("Something off")
         print("Also works")              # captured by devtools when active
 ```
+
+---
+
+---
+
+## Before opening a PR
+
+```bash
+uv run ruff check .          # same as CI
+uv run ruff format --check .
+uv run pytest -q
+```
+
+CI runs exactly these on every push to `main` and every pull request
+(`.github/workflows/tests.yml`), so a green local run is a green CI run.
 
 ---
 
