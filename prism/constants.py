@@ -65,3 +65,19 @@ DEFAULT_DIFF_WIDTH = 120
 # ── Comment display ───────────────────────────────────────────────────────────
 
 COMMENT_PREVIEW_MAX_LEN = 80
+
+# ── Brand palette ─────────────────────────────────────────────────────────────
+# The same tokens the personal site uses (assets/scss/custom.scss): near-black
+# ground, soft greys for text, one pink accent for anything interactive.
+
+BRAND_BG = "#0a0a0a"
+BRAND_SURFACE = "#141414"
+BRAND_PANEL = "#1c1c1c"
+BRAND_TEXT = "#d4d4d4"
+BRAND_PINK = "#de73be"
+BRAND_PLUM = "#c58bc0"
+BRAND_PINK_LIGHT = "#b8338f"
+BRAND_GREEN = "#5bdc6b"
+BRAND_RED = "#e5412d"
+BRAND_YELLOW = "#ffd23f"
+BRAND_CYAN = "#7ee0ff"

@@ -6,7 +6,20 @@ from pathlib import Path
 from pydantic import BaseModel
 from textual.theme import Theme
 
-from prism.constants import THEMES_DIR
+from prism.constants import (
+    BRAND_BG,
+    BRAND_CYAN,
+    BRAND_GREEN,
+    BRAND_PANEL,
+    BRAND_PINK,
+    BRAND_PINK_LIGHT,
+    BRAND_PLUM,
+    BRAND_RED,
+    BRAND_SURFACE,
+    BRAND_TEXT,
+    BRAND_YELLOW,
+    THEMES_DIR,
+)
 
 BASE16_SCRIPTS_DIR = Path.home() / ".config" / "base16-shell" / "scripts"
 
@@ -79,12 +92,57 @@ class PrismTheme(BaseModel):
             val = getattr(self, field)
             if val:
                 kwargs[field] = val
+
+        accent = self.accent or self.primary
+        if accent:
+            # Textual paints the cursor and the selected row with the accent, so
+            # the text on top of it has to be the background colour, not the
+            # foreground one — otherwise a light accent washes the row out.
+            on_accent = (self.background or "#000000") if dark else "#ffffff"
+            kwargs["variables"].update(
+                {
+                    "block-cursor-background": accent,
+                    "block-cursor-foreground": on_accent,
+                    "block-cursor-text-style": "bold",
+                    "block-cursor-blurred-background": f"{accent} 25%",
+                    "block-cursor-blurred-foreground": self.foreground or on_accent,
+                    "footer-key-foreground": accent,
+                    "footer-description-foreground": self.foreground or on_accent,
+                    "scrollbar": f"{self.foreground or on_accent} 30%",
+                    "scrollbar-active": accent,
+                    "scrollbar-background": self.background or on_accent,
+                    "button-color-foreground": on_accent,
+                    "input-selection-background": f"{accent} 40%",
+                }
+            )
         return Theme(**kwargs)
 
 
 # ── Built-in themes ───────────────────────────────────────────────────────────
 
-DEFAULT_DARK = PrismTheme(name="prism-dark")
+DEFAULT_DARK = PrismTheme(
+    name="prism-dark",
+    diff_add=BRAND_GREEN,
+    diff_remove=BRAND_RED,
+    diff_hunk=BRAND_CYAN,
+    diff_add_bg=BRAND_SURFACE,
+    diff_remove_bg=BRAND_SURFACE,
+    badge_open=BRAND_GREEN,
+    badge_merged=BRAND_PLUM,
+    badge_approved=BRAND_GREEN,
+    badge_changes_requested=BRAND_RED,
+    badge_pending=BRAND_YELLOW,
+    background=BRAND_BG,
+    surface=BRAND_SURFACE,
+    panel=BRAND_PANEL,
+    primary=BRAND_PINK,
+    secondary=BRAND_PLUM,
+    accent=BRAND_PINK,
+    foreground=BRAND_TEXT,
+    error=BRAND_RED,
+    warning=BRAND_YELLOW,
+    success=BRAND_GREEN,
+)
 
 DEFAULT_LIGHT = PrismTheme(
     name="prism-light",
@@ -98,6 +156,16 @@ DEFAULT_LIGHT = PrismTheme(
     badge_approved="#1a7f37",
     badge_changes_requested="#cf222e",
     badge_pending="#9a6700",
+    primary=BRAND_PINK_LIGHT,
+    secondary=BRAND_PLUM,
+    accent=BRAND_PINK_LIGHT,
+    background="#ffffff",
+    surface="#f6f6f6",
+    panel="#ececec",
+    foreground="#1c1c1c",
+    error="#cf222e",
+    warning="#9a6700",
+    success="#1a7f37",
 )
 
 NORD = PrismTheme(
