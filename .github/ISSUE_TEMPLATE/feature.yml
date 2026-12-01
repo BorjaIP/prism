@@ -1,0 +1,73 @@
+name: Feature request
+description: Propose a change in behaviour, a binding, a panel or the config format.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        PRism is deliberately small: one TUI, one GitHub token, one optional AI pass. The
+        strongest proposals say what they keep out as well as what they add.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you cannot do today, and how often it gets in the way of a review.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The proposal
+      description: The smallest version that solves it. A key binding, a config field, a panel.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternative
+    attributes:
+      label: Alternatives considered
+      description: The workaround you already use, and why it is not enough.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it live
+      description: Pick the part of PRism the change touches.
+      options:
+        - Diff viewer or file tree
+        - PR list, search or navigation
+        - AI analysis
+        - Comments, review actions or posting
+        - Config, themes or CLI
+        - Something new
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deps
+    attributes:
+      label: Does it need a new dependency or a network call
+      description: >
+        Every dependency and every request is paid for by everyone who installs PRism.
+        Say "no" when it can be built from what `pyproject.toml` already carries.
+      options:
+        - "No — works with the current dependencies and calls"
+        - "Yes — a new dependency"
+        - "Yes — a GitHub or AI call that does not exist yet"
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Detail on the dependency or call
+      description: >
+        Name the package or endpoint, what it adds to startup time or the request count,
+        and how PRism behaves when it is unavailable.
+    validations:
+      required: false

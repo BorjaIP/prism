@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/BorjaIP/prism/security/advisories/new
+    about: Report a vulnerability or a leaked token in private, never in an issue.
+  - name: Setup, token and usage questions
+    url: https://github.com/BorjaIP/prism/blob/main/README.md
+    about: How to install PRism, status of `GITHUB_TOKEN` and the optional AI backends.
