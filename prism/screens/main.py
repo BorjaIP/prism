@@ -165,7 +165,9 @@ class PRListScreen(Screen):
                 def _push() -> None:
                     from prism.screens.review import ReviewScreen
 
-                    self.app.push_screen(ReviewScreen(pr, repo_slug, pr_number, cached_at=cached_at))
+                    self.app.push_screen(
+                        ReviewScreen(pr, repo_slug, pr_number, cached_at=cached_at)
+                    )
 
                 self.app.call_from_thread(_push)
         except Exception as e:
