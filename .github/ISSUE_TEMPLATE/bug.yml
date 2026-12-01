@@ -1,0 +1,96 @@
+name: Bug report
+description: Something in the TUI, the CLI or the AI pass behaved differently from the docs.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you file: remove tokens, repository names you cannot share, and anything
+        personal from logs and screenshots. If this is a security problem, do not open an
+        issue — use the Security tab (see `SECURITY.md`).
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: The documented behaviour, with the file or command that says so if you have it.
+      placeholder: "`prism owner/repo 142` opens the diff view on the first changed file."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: What you got instead. The exact message or the panel that broke, not a paraphrase.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      description: >
+        The shortest sequence that shows it. Replace private repositories with a public one
+        when the bug is not about their content.
+      placeholder: |
+        1. export GITHUB_TOKEN=...
+        2. prism owner/repo 142
+        3. press `d` on the second file in the tree
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: PRism version
+      description: >
+        From `pyproject.toml`, or from `uv tool list` when it was installed from git.
+        Write the commit (`git rev-parse --short HEAD`) if you run it from a checkout.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: system
+    attributes:
+      label: OS and terminal
+      description: Operating system, terminal emulator and shell.
+      placeholder: "macOS 15.1 · iTerm2 3.5 · zsh"
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Output of `python --version` in the environment that runs PRism. The minimum is 3.12.
+      placeholder: "3.12.7"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ai
+    attributes:
+      label: AI backend
+      description: Which backend the analysis panel was using when it failed.
+      options:
+        - Not involved in this bug
+        - Claude CLI
+        - Anthropic API key
+        - Disabled
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Traceback or logs
+      description: >
+        Paste the error. Run with `TEXTUAL=devtools` or `uv run textual console` when the
+        TUI freezes, and keep only the lines that matter. Redact tokens.
+      render: text
+    validations:
+      required: false
