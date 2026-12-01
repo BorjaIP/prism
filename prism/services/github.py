@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import diskcache
-from github import Github
+from github import Auth, Github
 from github.PullRequest import PullRequest
 
 from prism.constants import PR_LIST_CACHE_TTL, PRISM_CACHE_DIR
@@ -34,7 +34,7 @@ class GithubService:
                 "GITHUB_TOKEN environment variable is required. "
                 "Create one at https://github.com/settings/tokens"
             )
-        self._client = Github(resolved)
+        self._client = Github(auth=Auth.Token(resolved))
         self._cache = diskcache.Cache(cache_dir or PRISM_CACHE_DIR)
 
     # ── Cache helpers ─────────────────────────────────────────────────────────
@@ -143,7 +143,7 @@ class GithubService:
                 additions=f.additions,
                 deletions=f.deletions,
                 patch=f.patch or "",
-                sha=f.sha,
+                sha=f.sha or "",
             )
             for f in pr.get_files()
         ]

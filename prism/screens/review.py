@@ -259,12 +259,16 @@ class ReviewScreen(Screen):
 
     def action_compose_comment(self) -> None:
         """Open the comment composer modal for the currently selected file."""
+        from prism.services.diff import DiffService
+
         diff = self.query_one(DiffViewer)
         if not diff.current_file:
             self.notify("Select a file first to compose a comment.", severity="warning")
             return
+        current = next((f for f in self._pr.files if f.filename == diff.current_file), None)
+        default_line = DiffService.first_commentable_line(current.patch if current else None)
         self.app.push_screen(
-            CommentComposerScreen(diff.current_file, diff.current_line),
+            CommentComposerScreen(diff.current_file, diff.current_line, default_line=default_line),
             callback=self._on_comment_submitted,
         )
 

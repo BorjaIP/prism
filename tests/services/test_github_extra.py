@@ -20,14 +20,16 @@ class TestGithubServiceInit:
     def test_accepts_explicit_token(self) -> None:
         with patch("prism.services.github.Github") as mock_cls:
             svc = GithubService(token="ghp_test")
-        mock_cls.assert_called_once_with("ghp_test")
+        mock_cls.assert_called_once()
+        assert mock_cls.call_args.kwargs["auth"].token == "ghp_test"
         assert svc is not None
 
     def test_reads_token_from_env(self) -> None:
         with patch.dict(os.environ, {"GITHUB_TOKEN": "ghp_env"}):
             with patch("prism.services.github.Github") as mock_cls:
                 svc = GithubService()
-        mock_cls.assert_called_once_with("ghp_env")
+        mock_cls.assert_called_once()
+        assert mock_cls.call_args.kwargs["auth"].token == "ghp_env"
         assert svc is not None
 
 

@@ -45,6 +45,14 @@ class PRListScreen(Screen):
             id="open-selected",
             tooltip="Open selected PR for review",
         ),
+        Binding(
+            "tab",
+            "switch_tab",
+            "Switch tab",
+            id="switch-tab",
+            priority=True,
+            tooltip="Switch between Recently Reviewed and Review Requested",
+        ),
         Binding("q", "request_quit", "Quit", id="quit", tooltip="Exit prism"),
         Binding(
             "n",
@@ -165,7 +173,9 @@ class PRListScreen(Screen):
                 def _push() -> None:
                     from prism.screens.review import ReviewScreen
 
-                    self.app.push_screen(ReviewScreen(pr, repo_slug, pr_number, cached_at=cached_at))
+                    self.app.push_screen(
+                        ReviewScreen(pr, repo_slug, pr_number, cached_at=cached_at)
+                    )
 
                 self.app.call_from_thread(_push)
         except Exception as e:
@@ -230,6 +240,11 @@ class PRListScreen(Screen):
         self._open_pr_by_coords(event.summary.repo_slug, event.summary.number)
 
     # ── Actions ───────────────────────────────────────────────────────────────
+
+    def action_switch_tab(self) -> None:
+        """Toggle between the two tabs."""
+        tabs = self.query_one(TabbedContent)
+        tabs.active = _TAB_REVIEW if tabs.active == _TAB_RECENT else _TAB_RECENT
 
     def action_open_selected(self) -> None:
         selected = (

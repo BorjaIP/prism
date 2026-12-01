@@ -57,40 +57,66 @@ class PRListWidget(Widget):
         super().__init__(id=widget_id)
         self._summaries: list[PRSummary] = []
 
+    # Column labels and the widths that never change; Title absorbs the rest.
+    _COLUMN_LABELS = ("Updated", "#", "Title", "Repo", "CI", "Review")
+    _FIXED_WIDTHS = (7, 5, 16, 2, 6)
+    # Row-label column plus DataTable's own cell padding, measured rather than
+    # guessed: without it the table overflows by 11 cells and grows a horizontal
+    # scrollbar that sits on top of the last row.
+    _TABLE_CHROME = 13
+
     def compose(self):
-        table: DataTable = DataTable(cursor_type="row", zebra_stripes=True)
-        table.add_columns(
-            Text("Updated", style="bold"),
-            Text("#", style="bold"),
-            Text("Title", style="bold"),
-            Text("Repo", style="bold"),
-            Text("CI", style="bold"),
-            Text("Review", style="bold"),
-        )
-        yield table
+        yield DataTable(cursor_type="row", zebra_stripes=True)
+
+    def on_mount(self) -> None:
+        self._rebuild()
+
+    def on_resize(self) -> None:
+        """Re-fit the columns to the panel width."""
+        self._rebuild()
 
     def on_focus(self) -> None:
         """Forward focus to the inner DataTable so Enter/arrows work."""
         self.query_one(DataTable).focus()
 
-    def load(self, summaries: list[PRSummary]) -> None:
-        """Replace the table rows with a new list of summaries."""
-        self._summaries = summaries
-        table = self.query_one(DataTable)
-        table.clear()
-        for summary in summaries:
-            updated = _relative_time(summary.updated_at)
+    def _title_width(self) -> int:
+        """Width left for the Title column once the other columns and padding fit."""
+        fixed = sum(self._FIXED_WIDTHS) + 2 * len(self._COLUMN_LABELS)
+        return max(20, self.size.width - self._TABLE_CHROME - fixed)
+
+    def _rebuild(self) -> None:
+        """Rebuild the table: columns sized to the panel, then the current rows."""
+        from textual.css.query import NoMatches
+
+        try:
+            table = self.query_one(DataTable)
+        except NoMatches:
+            return
+        cursor = table.cursor_row
+        table.clear(columns=True)
+        widths = [*self._FIXED_WIDTHS[:2], self._title_width(), *self._FIXED_WIDTHS[2:]]
+        for label, width in zip(self._COLUMN_LABELS, widths, strict=True):
+            table.add_column(Text(label, style="bold"), width=width)
+
+        for summary in self._summaries:
             ci_icon, ci_color = CI_ICONS.get(summary.checks_status or "", ("·", "dim"))
             review_icon, review_color = REVIEW_ICONS.get(summary.review_state or "", ("·", "dim"))
-            state_color = STATE_COLORS.get(summary.state, "white")
             table.add_row(
-                updated,
-                Text(str(summary.number), style=state_color),
-                summary.title,
-                summary.repo_slug.split("/")[-1],
+                _relative_time(summary.updated_at),
+                Text(str(summary.number), style=STATE_COLORS.get(summary.state, "white")),
+                Text(summary.title, no_wrap=True, overflow="ellipsis"),
+                Text(summary.repo_slug.split("/")[-1], no_wrap=True, overflow="ellipsis"),
                 Text(ci_icon, style=ci_color),
                 Text(review_icon, style=review_color),
             )
+
+        if 0 < cursor < len(self._summaries):
+            table.move_cursor(row=cursor)
+
+    def load(self, summaries: list[PRSummary]) -> None:
+        """Replace the table rows with a new list of summaries."""
+        self._summaries = summaries
+        self._rebuild()
 
     def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
         idx = event.cursor_row

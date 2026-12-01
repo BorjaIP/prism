@@ -152,6 +152,11 @@ CommentComposerScreen {
     margin-bottom: 1;
 }
 
+#comment-line {
+    width: 12;
+    margin-bottom: 1;
+}
+
 #comment-area {
     height: 10;
     margin-bottom: 1;

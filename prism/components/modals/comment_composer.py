@@ -4,7 +4,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Button, Static, TextArea
+from textual.widgets import Button, Input, Static, TextArea
 
 from prism.models import Comment
 
@@ -17,17 +17,15 @@ class CommentComposerScreen(ModalScreen[Comment | None]):
         Binding("ctrl+s", "submit", "Submit", show=False),
     ]
 
-    def __init__(self, file_path: str, line_number: int) -> None:
+    def __init__(self, file_path: str, line_number: int, default_line: int | None = None) -> None:
         super().__init__()
         self._file_path = file_path
-        self._line_number = line_number
+        self._line_number = line_number or default_line or 1
 
     def compose(self) -> ComposeResult:
         with Vertical(id="comment-dialog"):
-            yield Static(
-                f"Commenting on `{self._file_path}` line {self._line_number}",
-                id="comment-context",
-            )
+            yield Static(self._context_text(), id="comment-context")
+            yield Input(value=str(self._line_number), type="integer", id="comment-line")
             yield TextArea(id="comment-area")
             yield Static("", id="comment-error")
             with Horizontal(id="comment-buttons"):
@@ -36,6 +34,15 @@ class CommentComposerScreen(ModalScreen[Comment | None]):
 
     def on_mount(self) -> None:
         self.query_one("#comment-area", TextArea).focus()
+
+    def _context_text(self) -> str:
+        return f"Commenting on `{self._file_path}` line {self._line_number}"
+
+    def on_input_changed(self, event: Input.Changed) -> None:
+        value = event.value.strip()
+        if value.lstrip("-").isdigit():
+            self._line_number = int(value)
+            self.query_one("#comment-context", Static).update(self._context_text())
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "btn-submit":
@@ -48,10 +55,14 @@ class CommentComposerScreen(ModalScreen[Comment | None]):
         if not body:
             self.query_one("#comment-error", Static).update("Comment cannot be empty.")
             return
+        raw_line = self.query_one("#comment-line", Input).value.strip()
+        if not raw_line.lstrip("-").isdigit() or int(raw_line) < 1:
+            self.query_one("#comment-error", Static).update("Line must be a positive number.")
+            return
         self.dismiss(
             Comment(
                 file_path=self._file_path,
-                line_number=self._line_number,
+                line_number=int(raw_line),
                 body=body,
             )
         )

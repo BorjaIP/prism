@@ -116,6 +116,22 @@ async def test_pr_list_screen_tab_switches_to_review_requested() -> None:
             assert tabs.active == TAB_REVIEW
 
 
+@pytest.mark.asyncio
+async def test_pr_list_screen_tab_key_switches_tabs() -> None:
+    """Pressing 'tab' toggles between the two tabs from the list."""
+    app = PRismApp()
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        tabs = app.screen.query_one(TabbedContent)
+        assert tabs.active == TAB_RECENT
+        await pilot.press("tab")
+        await pilot.pause()
+        assert tabs.active == TAB_REVIEW
+        await pilot.press("tab")
+        await pilot.pause()
+        assert tabs.active == TAB_RECENT
+
+
 # ── ReviewScreen ──────────────────────────────────────────────────────────────
 
 
