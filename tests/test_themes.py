@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
+from prism.constants import BRAND_BG, BRAND_PINK
 from prism.themes import (
     _BUILTIN,
     PrismTheme,
@@ -73,6 +74,27 @@ class TestParseBase16Script:
             "color19",
         }
         assert expected_keys.issubset(colors.keys())
+
+
+class TestBrandDefaults:
+    def test_default_theme_uses_the_brand_pink(self) -> None:
+        assert _BUILTIN["prism-dark"].primary == BRAND_PINK
+        assert _BUILTIN["prism-dark"].accent == BRAND_PINK
+
+    def test_default_theme_uses_the_brand_background(self) -> None:
+        assert _BUILTIN["prism-dark"].background == BRAND_BG
+
+    def test_textual_theme_carries_the_accent(self) -> None:
+        textual = _BUILTIN["prism-dark"].to_textual_theme()
+        assert textual.primary == BRAND_PINK
+        assert textual.accent == BRAND_PINK
+
+    def test_light_theme_keeps_a_pink_accent(self) -> None:
+        assert _BUILTIN["prism-light"].accent == "#b8338f"
+
+    def test_alternative_themes_are_not_recoloured(self) -> None:
+        assert _BUILTIN["nord"].accent == "#81A1C1"
+        assert _BUILTIN["gruvbox"].accent == "#8EC07C"
 
 
 class TestThemeFromBase16Colors:
