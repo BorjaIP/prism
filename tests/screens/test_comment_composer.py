@@ -100,6 +100,36 @@ async def test_ctrl_s_submits_valid_comment() -> None:
     assert "This looks good" in app.last_result.body
 
 
+@pytest.mark.asyncio
+async def test_default_line_prefills_input() -> None:
+    """A diff-derived default line is used when no line is tracked."""
+    from textual.widgets import Input
+
+    app = _ComposerApp("src/main.py", 0)
+    async with app.run_test() as pilot:
+        input_widget = app.screen.query_one("#comment-line", Input)
+        assert input_widget.value == "1"
+        await pilot.press("escape")
+
+
+@pytest.mark.asyncio
+async def test_edited_line_is_used_in_the_comment() -> None:
+    """The line typed in the composer wins over the prefilled value."""
+    from textual.widgets import Input
+
+    app = _ComposerApp("src/app.py", 3)
+    async with app.run_test() as pilot:
+        line_input = app.screen.query_one("#comment-line", Input)
+        line_input.value = "27"
+        await pilot.pause()
+        await pilot.click("#comment-area")
+        for char in "Nice":
+            await pilot.press(char)
+        await pilot.press("ctrl+s")
+    assert app.last_result is not None
+    assert app.last_result.line_number == 27
+
+
 class TestCommentModel:
     def test_comment_fields(self) -> None:
         comment = Comment("src/a.py", 42, "looks good")

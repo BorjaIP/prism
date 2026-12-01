@@ -17,6 +17,27 @@ class TestDeltaAvailable:
             assert DiffService._delta_available() is False
 
 
+class TestFirstCommentableLine:
+    def test_returns_first_added_line(self) -> None:
+        patch_text = "@@ -1,2 +1,3 @@\n context\n+added\n-removed\n"
+        assert DiffService.first_commentable_line(patch_text) == 2
+
+    def test_skips_removals_before_the_first_addition(self) -> None:
+        patch_text = "@@ -10,3 +10,3 @@\n-old\n-old\n+new\n"
+        assert DiffService.first_commentable_line(patch_text) == 10
+
+    def test_falls_back_to_hunk_start_when_only_removals(self) -> None:
+        assert DiffService.first_commentable_line("@@ -7,2 +7,0 @@\n-gone\n-gone\n") == 7
+
+    def test_multi_hunk_uses_the_first_addition(self) -> None:
+        patch_text = "@@ -1,1 +1,1 @@\n-a\n+b\n@@ -40,2 +40,3 @@\n ctx\n+second hunk addition\n"
+        assert DiffService.first_commentable_line(patch_text) == 1
+
+    def test_no_patch_returns_one(self) -> None:
+        assert DiffService.first_commentable_line(None) == 1
+        assert DiffService.first_commentable_line("") == 1
+
+
 class TestRenderPlain:
     def test_added_lines_are_green(self) -> None:
         text = DiffService._render_plain("+added line\n")

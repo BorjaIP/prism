@@ -12,6 +12,35 @@ class DiffService:
     """Diff rendering: syntax-highlighted via delta, or plain +/- fallback."""
 
     @staticmethod
+    def first_commentable_line(patch: str | None) -> int:
+        """Return the new-file line number of the first added line in *patch*.
+
+        GitHub only accepts inline comments on lines that appear in the diff, and
+        the review composer needs a sane default when the diff cursor is not
+        tracked. Returns the first ``+`` line of the first hunk, or the hunk's
+        start line if the patch only removes lines, or 1 when there is no patch.
+        """
+        if not patch:
+            return 1
+
+        new_line = 0
+        for raw in patch.splitlines():
+            if raw.startswith("@@"):
+                header = raw.split("@@")[1].strip() if "@@" in raw[2:] else raw[2:].strip()
+                target = next((part for part in header.split() if part.startswith("+")), "")
+                start = target[1:].split(",")[0]
+                new_line = int(start) if start.isdigit() else 1
+                continue
+            if new_line == 0 or raw.startswith("+++") or raw.startswith("---"):
+                continue
+            if raw.startswith("+"):
+                return new_line
+            if raw.startswith("-"):
+                continue
+            new_line += 1
+        return max(new_line, 1)
+
+    @staticmethod
     def _delta_available() -> bool:
         return shutil.which("delta") is not None
 
