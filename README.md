@@ -121,7 +121,7 @@ Two backends, chosen in `~/.config/prism/config.toml`:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `theme` | `prism-dark` | see **Themes** |
+| `theme` | `prism-dark` | `prism-dark`, `prism-light`, `nord`, `gruvbox`, `catppuccin-mocha`, `dracula`, `tokyo-night`, or `base16` |
 | `show_ai_panel` | `true` | start the review screen with the AI panel open |
 | `ai_backend` | `claude_code` | `claude_code` or `api` |
 | `ai_model` | `claude-haiku-4-5-20251001` | any model your account can reach |
@@ -131,31 +131,6 @@ Two backends, chosen in `~/.config/prism/config.toml`:
 The GitHub token is read from `GITHUB_TOKEN` only — PRism never writes a secret to disk.
 Everything else it caches lives under `~/.cache/prism` (one hour TTL, bypassed by `r` and
 `ctrl+r`) and `~/.config/prism/history.json`.
-
-## Themes
-
-Seven built in: `prism-dark`, `prism-light`, `nord`, `gruvbox`, `catppuccin-mocha`,
-`dracula`, `tokyo-night`. The default is the palette from
-[borjaip.com](https://borjaip.com): a `#0a0a0a` ground, `#d4d4d4` text and `#de73be` as
-the only interactive colour — borders, tabs, cursor and footer keys. Set
-`theme = "base16"` to follow the active base16 shell theme,
-`theme = "base16-<name>"` for a specific one, or drop a `<name>.toml` in
-`~/.config/prism/themes/` with any of the palette keys from
-[`prism/themes.py`](prism/themes.py).
-
-## How it is built
-
-Four layers, and one rule: services never touch the UI, panels never talk to each other,
-only a screen orchestrates. All network and AI work happens in Textual workers, so the
-interface never blocks.
-
-```
-prism/
-├── screens/       # PRListScreen, ReviewScreen — the only layer that orchestrates
-├── components/    # blocks (badges), panels (diff, tree, comments, AI), sections, modals
-├── services/      # github, ai, diff, history — plain Python, no Textual
-└── style/         # prism.tcss
-```
 
 ## Documentation
 
