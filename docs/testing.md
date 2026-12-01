@@ -3,7 +3,9 @@
 ## Running tests
 
 ```bash
-make test
+make test          # 286 tests: unit + smoke
+make test-unit     # everything except the Textual driver (fast)
+make test-smoke    # only the end-to-end TUI tests
 ```
 
 This runs two steps in order:
@@ -45,11 +47,16 @@ uv run pytest -v -x --tb=short
 
 ```
 tests/
-├── screens/
-│   └── test_comment_composer.py
-├── test_reply.py
-└── test_review_actions.py
+├── components/    # panels, widgets and modals in isolation
+├── services/      # github, ai, diff and history — no Textual involved
+├── screens/       # the composer and the screens that push it
+├── smoke/         # the whole app through the Textual driver
+└── test_*.py      # models, config, review actions, themes, CLI
 ```
+
+The unit layer mocks GitHub and the AI backend, so `pytest` never needs a token or the
+network. `tests/smoke/` boots `PRismApp` with a fake token: the workers fail inside their
+own handlers and the tests assert on the layout, not on data.
 
 Textual apps can be tested with the built-in `App.run_test()` async context manager:
 
